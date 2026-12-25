@@ -1,8 +1,8 @@
 # Deep & Heena Wedding
 
-Updated version: link preview image (og-image) shows when web link is shared.
+Updated version: entry auto opens after 8 seconds, gentle auto scroll after 6 seconds, stops on guest touch.
 
 ## Update GitHub
-1. Download and unzip `deep-heena-github-v11.zip`.
-2. Replace old files in your GitHub repo, same folder structure, including `public/og-image.jpg`.
+1. Download and unzip `deep-heena-github-v10.zip`.
+2. Replace old files in your GitHub repo, same folder structure.
 3. Commit. Build: `npm run build`, output: `dist`.
