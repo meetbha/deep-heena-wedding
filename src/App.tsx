@@ -301,6 +301,32 @@ export default function App() {
     setTimeout(() => setDoorsGone(true), 850);
   };
 
+  /* if guest does nothing, entry opens automatically after some time */
+  useEffect(() => {
+    if (entered) return;
+    const t = setTimeout(() => enter(), 8000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entered]);
+
+  /* gentle automatic scroll after some time; stops as soon as guest touches,
+     wheels or presses a key, so it never fights the guest */
+  useEffect(() => {
+    if (!doorsGone) return;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const stop = () => { if (interval) clearInterval(interval); };
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (window.scrollY >= max - 4) { stop(); return; }
+        window.scrollBy(0, 1);
+      }, 28);
+    }, 6000);
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "touchstart", "wheel", "keydown"];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => { clearTimeout(start); stop(); events.forEach((e) => window.removeEventListener(e, stop)); };
+  }, [doorsGone]);
+
   /* tapping the travelling heart sends a little burst of hearts floating up */
   const sendLove = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
