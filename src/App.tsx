@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { CalendarHeart, MapPin, Music, Phone, Sparkles as SparkleIcon, Navigation, Heart, Gem, Flower2, Leaf, Flame, UtensilsCrossed, HeartHandshake } from "lucide-react";
+import { CalendarHeart, MapPin, Music, Phone, Sparkles as SparkleIcon, Navigation, Heart, Gem, Flower2, Leaf, Flame, UtensilsCrossed, HeartHandshake, ChevronDown } from "lucide-react";
 import saveTheDateUrl from "./assets/e4254c268e360c33-image_dcf3bea22af6.webp";
 import entryUrl from "./assets/entry-palace-theme.webp";
 import finaleUrl from "./assets/4c77ae0c64f8a6d3-image_38670960-82CB-4CE8-A45A-FC5064E7ADB4.jpeg";
@@ -559,6 +559,16 @@ export default function App() {
           })}
         </span>
       ))}
+
+      {/* clear scroll hint so guests know the page continues below */}
+      {doorsGone && scroll.p < 0.92 && (
+        <button type="button" aria-label="Scroll down"
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.82, behavior: "smooth" })}
+          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full border border-[#ecc9a0] bg-white/85 px-4 pb-1.5 pt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--deep)] shadow-lg shadow-pink-300/40 backdrop-blur-md transition active:scale-95">
+          Scroll
+          <ChevronDown size={20} className="animate-bounce text-[#c14f74]" aria-hidden />
+        </button>
+      )}
 
       {/* entry — the supplied photo exactly as it is: Heena left smiling at
           the camera in her sage embroidered outfit, mehndi hands holding
