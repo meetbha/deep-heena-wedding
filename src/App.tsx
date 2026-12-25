@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { CalendarHeart, MapPin, Music, Phone, Sparkles as SparkleIcon, Navigation, Heart, Gem, Flower2, Leaf, Flame, UtensilsCrossed, HeartHandshake } from "lucide-react";
 import saveTheDateUrl from "./assets/e4254c268e360c33-image_dcf3bea22af6.webp";
-import entryUrl from "./assets/bbde1a8cd4e9081f-image_883F1BB7-176A-4A53-B7B7-0679B96599EC.jpeg";
+import entryUrl from "./assets/entry-palace-theme.webp";
 import finaleUrl from "./assets/4c77ae0c64f8a6d3-image_38670960-82CB-4CE8-A45A-FC5064E7ADB4.jpeg";
 import musicUrl from "./assets/e64c12556c62064f-Jashn_E_Bahara_Instrumental_m4r.m4a";
 
@@ -573,13 +573,9 @@ export default function App() {
             style={{ height: "calc(100dvh - var(--safe-area-inset-top))" }}>
               <img src={entryUrl} draggable={false}
                 alt="Heena on the left smiling at the camera in a sage embroidered outfit, her mehndi hands holding Deep's arm; Deep on the right in a pink embroidered kurta looking down and smiling at her"
-                className="palace-zoom relative z-0 order-2 mx-auto min-h-0 w-[min(100vw,560px,calc((100dvh_-_330px)*0.75))] flex-1 select-none object-cover object-[50%_20%]"
-                style={{
-                  maskImage: "linear-gradient(180deg,transparent 0%,black 5%,black 93%,transparent 100%),linear-gradient(90deg,transparent 0%,black 3.5%,black 96.5%,transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(180deg,transparent 0%,black 5%,black 93%,transparent 100%),linear-gradient(90deg,transparent 0%,black 3.5%,black 96.5%,transparent 100%)",
-                  maskComposite: "intersect",
-                  WebkitMaskComposite: "source-in",
-                } as CSSProperties} />
+                className="palace-zoom absolute inset-0 z-0 h-full w-full select-none object-cover object-[50%_38%]" />
+              <span className="pointer-events-none absolute inset-0 z-[1]" aria-hidden
+                style={{ background: "linear-gradient(180deg,rgba(255,249,242,0.88) 0%,rgba(255,249,242,0.35) 18%,transparent 34%,transparent 58%,rgba(253,238,242,0.55) 78%,rgba(255,246,236,0.94) 100%)" }} />
               <span className="intro-veil" aria-hidden />
               {/* soft petals falling continuously over the entry, never blocking a tap */}
               <PetalRain />
@@ -592,7 +588,7 @@ export default function App() {
                 Deep <span className="gold-text">&amp;</span> Heena
               </p>
               </div>
-              <div className="relative z-10 order-3 mx-auto w-full max-w-xl shrink-0 px-5 pb-7 pt-2.5">
+              <div className="relative z-10 order-3 mx-auto mt-auto w-full max-w-xl shrink-0 px-5 pb-7 pt-2.5">
               <div className="entry-rise entry-d2 relative"><FloralDivider /></div>
               <p className="entry-rise entry-d3 relative mt-4 text-[clamp(1.4rem,5.8vw,1.8rem)] font-semibold italic leading-snug text-[var(--deep)]">
                 Two hearts, one beautiful beginning…
