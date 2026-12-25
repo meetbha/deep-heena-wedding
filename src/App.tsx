@@ -564,9 +564,9 @@ export default function App() {
       {doorsGone && scroll.p < 0.92 && (
         <button type="button" aria-label="Scroll down"
           onClick={() => window.scrollBy({ top: window.innerHeight * 0.82, behavior: "smooth" })}
-          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full border border-[#ecc9a0] bg-white/85 px-4 pb-1.5 pt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--deep)] shadow-lg shadow-pink-300/40 backdrop-blur-md transition active:scale-95">
+          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-0 rounded-full border border-[#ecc9a0] bg-white/85 px-3 pb-1 pt-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--deep)] shadow-lg shadow-pink-300/40 backdrop-blur-md transition active:scale-95">
           Scroll
-          <ChevronDown size={20} className="animate-bounce text-[#c14f74]" aria-hidden />
+          <ChevronDown size={15} className="animate-bounce text-[#c14f74]" aria-hidden />
         </button>
       )}
 
