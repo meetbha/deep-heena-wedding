@@ -70,9 +70,9 @@ body{background:var(--ivory);color:var(--ink);font-family:'Cormorant Garamond',G
 .intro-veil{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,#fdeef2,#fff6ec);
   animation:introVeil 1.7s ease .1s forwards}
 @keyframes introVeil{0%{opacity:1}100%{opacity:0;visibility:hidden}}
-/* slow cinematic zoom into the floral arch, faces kept in frame */
-@keyframes palaceZoom{0%{transform:scale(1.03) translateY(0)}100%{transform:scale(1.13) translateY(-1.6%)}}
-.palace-zoom{transform-origin:50% 30%;animation:palaceZoom 18s ease-in-out infinite alternate;will-change:transform}
+/* slow gentle zoom on the entry photo, faces and outfits kept in frame */
+@keyframes palaceZoom{0%{transform:scale(1.005) translateY(0)}100%{transform:scale(1.06) translateY(-0.8%)}}
+.palace-zoom{transform-origin:50% 24%;animation:palaceZoom 18s ease-in-out infinite alternate;will-change:transform}
 .intro-center{transition:opacity .8s ease,transform .8s ease}
 .intro-center.gone{opacity:0;transform:scale(1.05);pointer-events:none}
 /* entry: staggered premium reveal */
@@ -109,6 +109,24 @@ body{background:var(--ivory);color:var(--ink);font-family:'Cormorant Garamond',G
   12%{opacity:1}
   100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-120px))) scale(1) rotate(var(--rot,20deg));opacity:0}
 }
+/* Save the Date — little animations only, in the site's own theme */
+/* gentle fade-up, staggered, once the section reveals */
+.std-item{opacity:0}
+.reveal.in .std-item{animation:stdFadeUp .85s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s)}
+@keyframes stdFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* the couple photo fades up gently after the calendar, with no
+   arch and no frame — every edge softly faded into the ivory
+   blush background so the photo emerges from it */
+.std-photo{opacity:0}
+.reveal.in .std-photo{animation:stdFadeUp 1.1s cubic-bezier(.22,1,.36,1) .72s both}
+.std-photo-img{
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 87%,transparent 100%),linear-gradient(90deg,transparent 0%,black 8%,black 92%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 87%,transparent 100%),linear-gradient(90deg,transparent 0%,black 8%,black 92%,transparent 100%);
+  mask-composite:intersect}
+/* calendar heart: a soft, slow pulse */
+.std-heart{animation:stdHeartPulse 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes stdHeartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 @media (prefers-reduced-motion:reduce){
-  .sway,.card-sway,.card-shine,.cluster-petal,.intro-veil,.palace-zoom,.finale-zoom,.fall-petal,.burst-heart{animation-duration:0.01s}
+  .sway,.card-sway,.card-shine,.cluster-petal,.intro-veil,.palace-zoom,.finale-zoom,.fall-petal,.burst-heart,.std-item,.std-photo,.std-heart{animation-duration:0.01s}
 }

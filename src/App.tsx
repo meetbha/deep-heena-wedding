@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { CalendarHeart, MapPin, Music, Phone, Sparkles as SparkleIcon, Navigation, Heart, Gem, Flower2, Leaf, Flame, UtensilsCrossed, HeartHandshake } from "lucide-react";
-import saveDateUrl from "./assets/b58f5a6e55a91caf-image_058434d12218.webp";
-import palaceUrl from "./assets/95fa5a1502f13c03-image_c22a694237db.webp";
+import saveTheDateUrl from "./assets/e4254c268e360c33-image_dcf3bea22af6.webp";
+import entryUrl from "./assets/bbde1a8cd4e9081f-image_883F1BB7-176A-4A53-B7B7-0679B96599EC.jpeg";
 import finaleUrl from "./assets/4c77ae0c64f8a6d3-image_38670960-82CB-4CE8-A45A-FC5064E7ADB4.jpeg";
 import musicUrl from "./assets/e64c12556c62064f-Jashn_E_Bahara_Instrumental_m4r.m4a";
 
@@ -16,6 +16,25 @@ const SCHEDULE = [
   { gu: "સ્વરૂચી ભોજન", en: "Swaruchi Bhojan", time: "12:00", ampm: "PM", Icon: UtensilsCrossed },
   { gu: "હસ્તમેળાપ", en: "Hastmelap", time: "2:35", ampm: "PM", Icon: HeartHandshake },
 ];
+
+/* ---------- records API ----------
+   Backend wiring only: nothing here changes the invitation's design.
+   Saved celebration entries load on startup, and the existing
+   Tap to Begin control adds one entry record when a guest enters. */
+async function recordsApi(action: string, args: Record<string, unknown>) {
+  const response = await fetch("actions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action, args }),
+  });
+  const payload = await response.json().catch(() => null) as
+    | { data?: unknown; error?: string }
+    | null;
+  if (!response.ok || payload?.error) {
+    throw new Error(payload?.error || `Records request failed (${response.status})`);
+  }
+  return payload?.data;
+}
 
 /* ---------- helpers ---------- */
 function useReveal() {
@@ -221,6 +240,15 @@ export default function App() {
   const countdown = useCountdown();
   useReveal();
 
+  /* Load saved celebration entries on startup. The invitation looks
+     exactly as before; an unavailable records API in preview is ignored. */
+  useEffect(() => {
+    let cancelled = false;
+    recordsApi("records.list", { collection: "celebration_entries" })
+      .then(() => { /* loaded; no visible change to the invitation */ })
+      .catch(() => { /* preview without the records API */ });
+    return () => { cancelled = true; void cancelled; };
+  }, []);
 
   /* One song only — the attached "Kehne Ko Jashn Bahara Hai" instrumental
      file, played softly on a loop starting from the entry tap. */
@@ -258,6 +286,16 @@ export default function App() {
   }, []);
 
   const enter = () => {
+    if (!entryRecordedRef.current) {
+      entryRecordedRef.current = true;
+      entryKeyRef.current ??=
+        `celebration-entry-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      recordsApi("records.create", {
+        collection: "celebration_entries",
+        value: { kind: "celebration_entry", entered_at: new Date().toISOString() },
+        idempotency_key: entryKeyRef.current,
+      }).catch(() => { /* entry and music continue regardless */ });
+    }
     startMusic();
     setEntered(true);
     setTimeout(() => setDoorsGone(true), 850);
@@ -423,87 +461,29 @@ export default function App() {
           <p className="mt-3 text-base italic text-[var(--ink)]/70">+91 98988 17701</p>
         </section>
 
-        {/* SAVE THE DATE — built natively into the page itself, edge to edge,
-            no card, no frame: the page is the design. Only the couple on the
-            scooter is borrowed from the artwork, cropped to its bottom and
-            faded into the blush background. */}
-        <div className="relative left-1/2 w-screen -translate-x-1/2">
-          <section className="reveal relative flex min-h-[100svh] flex-col overflow-hidden text-center"
-            style={{ background: "linear-gradient(180deg,#fdeef2 0%,#fff9f2 34%,#fdf1f3 62%,#fdeef2 100%)" }}>
-            <Sparkles n={8} />
-            {/* subtle petals tucked into the corners, clear of the words */}
-            <span className="absolute left-0 top-0 origin-top-left scale-[0.62] opacity-60" aria-hidden>
-              <PetalCluster className="left-1 top-1" />
+        <Milestone label="Save the Date" sub="mark your calendars, with love" />
+
+        {/* SAVE THE DATE — the clean final image, shown full and
+            clear at its natural shape, never cropped from the top
+            or bottom: Sunday fully clear, the half couple image
+            big below the calendar, and its ivory blush pink
+            background merged into the site's theme. Petals keep
+            falling over it and the heart below still sends hearts
+            floating up when tapped. */}
+        <section aria-label="Save the Date" className="reveal pop relative overflow-hidden rounded-[30px] shadow-xl shadow-pink-200/50"
+          style={{ background: "linear-gradient(180deg,#fffdf9 0%,#fff7f1 34%,#fdeef2 68%,#fff3e8 100%)" }}>
+          <img src={saveTheDateUrl} draggable={false}
+            alt="Save the Date — Deep and Heena, Sunday 24 January 2027, with a January 2027 calendar marking the 24th with a pink heart and Deep kissing Heena's forehead below, among soft pink petals"
+            className="block h-auto w-full select-none" />
+
+
+          <button type="button" onClick={sendLove} aria-label="Send love — tap for hearts"
+            className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 cursor-pointer">
+            <span className="pulse-ring grid h-11 w-11 place-items-center rounded-full border border-[var(--gold2)] bg-[var(--surface)]/90 shadow-lg shadow-pink-300/60 transition active:scale-90">
+              <Heart size={19} className="std-heart fill-[var(--rose)] text-[var(--rose)]" />
             </span>
-            <span className="absolute right-0 top-0 origin-top-right scale-[0.62] opacity-60" aria-hidden>
-              <PetalCluster className="right-1 top-1" flip />
-            </span>
-
-            <div className="relative z-10 mx-auto w-full max-w-xl px-5 pt-16 sm:pt-20">
-              <div className="flex items-center justify-center gap-3 text-[var(--gold)]" aria-hidden>
-                <span className="text-sm">✦</span>
-                <Heart size={15} className="heartbeat fill-[var(--rose)] text-[var(--rose)]" />
-                <span className="text-sm">✦</span>
-              </div>
-              <h2 className="mt-4 indent-[0.34em] text-[clamp(1.55rem,7vw,2.4rem)] font-semibold uppercase leading-none tracking-[0.34em] text-[#8e2f4b]">
-                Save <span className="text-[0.62em] tracking-[0.3em]">the</span> Date
-              </h2>
-              <div className="mx-auto mt-4 flex max-w-xs items-center gap-3" aria-hidden>
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--gold)]" />
-                <span className="text-xs text-[var(--gold)]">✦</span>
-                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--gold)]" />
-              </div>
-              <p className="font-script mt-3 text-[clamp(3.9rem,16vw,6.2rem)] leading-[1.05] text-[#7e2440]">
-                Deep <span className="gold-text text-[0.72em]">&amp;</span> Heena
-              </p>
-              <div className="mx-auto mt-2 flex max-w-md items-center gap-4">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--gold)]/80" aria-hidden />
-                <p className="text-[clamp(1.25rem,5.6vw,1.8rem)] font-semibold uppercase tracking-[0.24em] text-[#8e2f4b] tabular-nums">
-                  24 January 2027
-                </p>
-                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--gold)]/80" aria-hidden />
-              </div>
-
-              {/* native January 2027 calendar — open on the page, hairlines only */}
-              <div className="mx-auto mt-9 w-full max-w-[384px]">
-                <p className="font-script text-[clamp(2.1rem,9vw,2.7rem)] leading-none text-[#8e2f4b]">January 2027</p>
-                <div className="mt-4 grid grid-cols-7 border-y border-[var(--gold)]/45 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink)]/70 sm:text-xs">
-                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <span key={d}>{d}</span>)}
-                </div>
-                <div className="grid grid-cols-7 pt-1.5 text-[clamp(1.05rem,4.6vw,1.3rem)] tabular-nums">
-                  {Array.from({ length: 5 }, (_, i) => <span key={`blank-${i}`} className="h-11" aria-hidden />)}
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                    <span key={day} className={`relative grid h-11 place-items-center ${day % 7 === 3 ? "text-[var(--rose)]" : "text-[var(--ink)]"}`}>
-                      {day === 24 && (
-                        <Heart size={44} strokeWidth={1.6} aria-hidden
-                          className="heartbeat absolute fill-[#f7c8d4]/45 text-[#a4133c]" />
-                      )}
-                      <span className={`relative ${day === 24 ? "font-bold text-[#a4133c]" : ""}`}>{day}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-5 flex items-center justify-center gap-2.5">
-                <Heart size={17} className="heartbeat fill-[var(--rose)] text-[var(--rose)]" aria-hidden />
-                <span className="font-script text-[clamp(2rem,8.5vw,2.6rem)] leading-none text-[#8e2f4b]">Sunday</span>
-                <Heart size={17} className="heartbeat fill-[var(--rose)] text-[var(--rose)]" aria-hidden />
-              </p>
-            </div>
-
-            {/* couple on the scooter: bottom crop only, edge to edge, faded
-                into the page at the top and bottom — no frame around it */}
-            <div className="relative mt-8 aspect-[3/2] w-full shrink-0 overflow-hidden">
-              <img src={saveDateUrl} draggable={false}
-                alt="Deep and Heena smiling together on a blush pink scooter among roses and petals"
-                className="absolute inset-0 h-full w-full select-none object-cover object-bottom" />
-              <span className="pointer-events-none absolute inset-x-0 top-0 h-[38%]" aria-hidden
-                style={{ background: "linear-gradient(180deg,#fdf1f3 0%,rgba(253,241,243,.55) 45%,rgba(253,241,243,0) 100%)" }} />
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%]" aria-hidden
-                style={{ background: "linear-gradient(0deg,#fde7ee 0%,rgba(253,231,238,0) 100%)" }} />
-            </div>
-          </section>
-        </div>
+          </button>
+        </section>
 
         <Milestone label="With Love" sub="forever begins here" />
 
@@ -580,31 +560,39 @@ export default function App() {
         </span>
       ))}
 
-      {/* entry — the couple beneath their floral arch, full screen,
-          slow zoom and sparkles; no curtains, no doors */}
+      {/* entry — the supplied photo exactly as it is: Heena left smiling at
+          the camera in her sage embroidered outfit, mehndi hands holding
+          Deep's arm; Deep right in his pink embroidered kurta, looking down
+          smiling at her. The words sit in the ivory-pink gradient above and
+          below the photo, never over their faces or outfits. Slow zoom,
+          falling petals and sparkles; no curtains, no scooter. */}
       {!doorsGone && (
         <div className="fixed inset-0 z-[60] overflow-y-auto pt-[max(0rem,var(--safe-area-inset-top))]"
-          style={{ background: "linear-gradient(180deg,#fdeef2 0%,#fbdce6 55%,#fff6ec 100%)" }}>
-          <div className={`intro-center relative flex min-h-full w-full flex-col justify-between overflow-hidden text-center ${entered ? "gone" : ""}`}>
-              <img src={palaceUrl} draggable={false}
-                alt="Deep and Heena in blush festive outfits standing beneath a grand blush floral palace arch"
-                className="palace-zoom absolute inset-0 h-full w-full select-none object-cover object-[50%_26%]" />
+          style={{ background: "linear-gradient(180deg,#fff9f2 0%,#fdeef2 30%,#fbdce6 58%,#fff6ec 100%)" }}>
+          <div className={`intro-center relative flex min-h-full w-full flex-col overflow-hidden text-center ${entered ? "gone" : ""}`}
+            style={{ height: "calc(100dvh - var(--safe-area-inset-top))" }}>
+              <img src={entryUrl} draggable={false}
+                alt="Heena on the left smiling at the camera in a sage embroidered outfit, her mehndi hands holding Deep's arm; Deep on the right in a pink embroidered kurta looking down and smiling at her"
+                className="palace-zoom relative z-0 order-2 mx-auto min-h-0 w-[min(100vw,560px,calc((100dvh_-_330px)*0.75))] flex-1 select-none object-cover object-[50%_20%]"
+                style={{
+                  maskImage: "linear-gradient(180deg,transparent 0%,black 5%,black 93%,transparent 100%),linear-gradient(90deg,transparent 0%,black 3.5%,black 96.5%,transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(180deg,transparent 0%,black 5%,black 93%,transparent 100%),linear-gradient(90deg,transparent 0%,black 3.5%,black 96.5%,transparent 100%)",
+                  maskComposite: "intersect",
+                  WebkitMaskComposite: "source-in",
+                } as CSSProperties} />
               <span className="intro-veil" aria-hidden />
-              {/* ivory veils so the words stay readable without covering their faces */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[34%]" aria-hidden
-                style={{ background: "linear-gradient(180deg,rgba(255,249,242,.94) 0%,rgba(255,249,242,.72) 42%,rgba(255,249,242,0) 100%)" }} />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%]" aria-hidden
-                style={{ background: "linear-gradient(0deg,rgba(255,249,242,.96) 0%,rgba(255,244,238,.82) 38%,rgba(255,244,238,0) 100%)" }} />
+              {/* soft petals falling continuously over the entry, never blocking a tap */}
+              <PetalRain />
               <Sparkles n={9} />
-              <div className="relative z-10 mx-auto w-full max-w-xl px-5 pt-9">
+              <div className="relative z-10 order-1 mx-auto w-full max-w-xl shrink-0 px-5 pb-1 pt-6">
               <PetalCluster className="-left-1 -top-1" />
               <PetalCluster className="-right-1 -top-1" flip />
               <p className="entry-rise relative text-[11px] font-bold uppercase tracking-[0.36em] text-[var(--gold)] sm:text-[12px]">✦ A love story written in the stars ✦</p>
-              <p className="entry-rise entry-d1 font-script relative mt-2 text-[clamp(3.4rem,15vw,4.9rem)] leading-[0.95] text-[var(--deep)] drop-shadow-[0_3px_22px_rgba(255,249,242,0.9)]">
+              <p className="entry-rise entry-d1 font-script relative mt-1.5 text-[clamp(3rem,13.5vw,4.4rem)] leading-[0.95] text-[var(--deep)] drop-shadow-[0_3px_22px_rgba(255,249,242,0.9)]">
                 Deep <span className="gold-text">&amp;</span> Heena
               </p>
               </div>
-              <div className="relative z-10 mx-auto w-full max-w-xl px-5 pb-10 pt-16">
+              <div className="relative z-10 order-3 mx-auto w-full max-w-xl shrink-0 px-5 pb-7 pt-2.5">
               <div className="entry-rise entry-d2 relative"><FloralDivider /></div>
               <p className="entry-rise entry-d3 relative mt-4 text-[clamp(1.4rem,5.8vw,1.8rem)] font-semibold italic leading-snug text-[var(--deep)]">
                 Two hearts, one beautiful beginning…
@@ -613,7 +601,7 @@ export default function App() {
                 And we want you to be part of our forever
               </p>
               <button type="button" onClick={enter}
-                className="entry-rise entry-d6 pulse-ring relative mx-auto mt-6 flex w-full max-w-md items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#d96c8a] via-[#c14f74] to-[#a84368] px-6 py-4 text-[clamp(1.15rem,5vw,1.35rem)] font-bold text-white shadow-xl shadow-pink-400/50 transition active:scale-95">
+                className="entry-rise entry-d6 pulse-ring relative mx-auto mt-5 flex w-full max-w-md items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#d96c8a] via-[#c14f74] to-[#a84368] px-6 py-3.5 text-[clamp(1.15rem,5vw,1.35rem)] font-bold text-white shadow-xl shadow-pink-400/50 transition active:scale-95">
                 <span className="entry-btn-shine" aria-hidden />
                 <SparkleIcon size={20} className="relative shrink-0" /> Tap to Begin Our Celebration <Flower2 size={20} className="relative shrink-0" />
               </button>
